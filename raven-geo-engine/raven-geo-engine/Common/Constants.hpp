@@ -109,5 +109,8 @@ namespace Constants
 
         // how far past a cell's exit to look up the next cell - a point exactly on the border can return the same cell again
         inline constexpr double NEXT_CELL_NUDGE_METERS = 0.01;
+
+        // a hit this far along the ray is at the drone itself - the drone is under the ground
+        inline constexpr double HIT_AT_DRONE_METERS = 0.0;
     }
 }

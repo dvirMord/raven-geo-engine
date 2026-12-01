@@ -8,6 +8,7 @@
 
 using Models::GroundIntersection;
 using Models::TerrainBlock;
+using std::nullopt;
 
 namespace RayMarching
 {
@@ -16,70 +17,36 @@ namespace RayMarching
 	
 	RayHitResult BlockSkipRayMarcher::getFirstHit(const Ray& ray) const
 	{
-		RayHitResult result;
-		//first step: check if the ray is pointing downwards, if not return miss
-		if (ray.direction.getZ() <= 0)
+		if (this->validatorRayPointsUp(ray))
 		{
-			result.hitStatus = RayHitStatus::Miss;
-			return result;	
+			return RayHitResult{ RayHitStatus::Miss };
 		}
-
-		//get the how much the ray is moving in degrees in latitude and longitude for each meter of movement in the ray direction
+		
 		Math::DegreesOffset degreesPerMeter = Math::metersToDegrees(ray.direction.getX(), ray.direction.getY(), ray.origin.getX());
 
 		double t = 0.0;
-		optional<double>  hit = std::nullopt;
-		GroundIntersection point;
-		
-		do
-		{
+		while(true)
+		{	
 			if (t > Constants::RayMarching::MAX_RAY_DISTANCE_METERS)
 			{
-				result.hitStatus = RayHitStatus::Miss;
-				return result;
+				return RayHitResult{ RayHitStatus::Miss };
 			}
+
 			double raylat = ray.origin.getX() +	(t + Constants::RayMarching::NEXT_CELL_NUDGE_METERS) * degreesPerMeter.latitudeDegrees;
 			double raylon = ray.origin.getY() + (t + Constants::RayMarching::NEXT_CELL_NUDGE_METERS) * degreesPerMeter.longitudeDegrees;
 			
 			optional<double> skipTo = metersToBlockSkip(raylat, raylon, ray, degreesPerMeter);
-			if (skipTo)
+			if (skipTo && skipTo.value() > t)
 			{
 				t = skipTo.value();
 				continue;
 			}
-			
-			//the current cell in the loop
-			optional<TerrainCell> cell = this->_heightProvider.getCellAt(raylat, raylon);
-			if (cell == std::nullopt)
+			optional<RayHitResult> cellHit = checkCell(ray, degreesPerMeter, raylat, raylon, t);
+			if (cellHit)
 			{
-				result.hitStatus = RayHitStatus::NoTerrainData;
-				return result;
+				return cellHit.value();
 			}
-
-			double tExit = this->metersToExit(cell.value().bounds, ray, degreesPerMeter);
-
-			if (t >= tExit)
-			{
-				spdlog::warn(Constants::Logs::RAY_MARCH_STUCK, tExit, t);
-				result.hitStatus = RayHitStatus::Miss;
-				return result;
-			}
-
-			hit = metersToCellHit(cell.value(), ray, t, tExit);
-			if (hit != std::nullopt)
-			{
-				point.latitude = ray.origin.getX() + hit.value() * degreesPerMeter.latitudeDegrees;
-				point.longitude = ray.origin.getY() + hit.value() * degreesPerMeter.longitudeDegrees;
-				point.altitudeMeters = ray.origin.getZ() - hit.value() * ray.direction.getZ();
-				point.slantRangeMeters = hit.value();
-				break;
-			}
-			t = tExit;
-		} while (!hit);
-
-		result.hitStatus = RayHitStatus::Hit;
-		result.intersectionPoint = point;
-		return result;
+		}
 	}
 
 	double BlockSkipRayMarcher::metersToExit(const Bounds& bounds, const Ray& ray, const Math::DegreesOffset& degreesPerMeter) const
@@ -136,7 +103,7 @@ namespace RayMarching
 		}
 
 		//third case: the ray passed the cell without hitting it
-		return std::nullopt;
+		return nullopt;
 	}
 
 	optional<double> BlockSkipRayMarcher::metersToBlockSkip(const double latitude, const double longitude, const Ray& ray, const Math::DegreesOffset& degreesPerMeter) const
@@ -145,7 +112,7 @@ namespace RayMarching
 		if (!block)
 		{
 			// no block here means no tile - can't skip, and the cell lookup right after returns NoTerrainData
-			return std::nullopt; 
+			return nullopt; 
 		}
 		double blockExit = this->metersToExit(block.value().bounds, ray, degreesPerMeter);
 
@@ -154,6 +121,60 @@ namespace RayMarching
 		{
 			return blockExit;
 		}
-		return std::nullopt;
+		return nullopt;
+	}
+
+	GroundIntersection BlockSkipRayMarcher::buildHitPoint(const Ray& ray, const Math::DegreesOffset& degreesPerMeter, const double tHit) const
+	{
+		GroundIntersection point;
+		point.latitude = ray.origin.getX() + tHit * degreesPerMeter.latitudeDegrees;
+		point.longitude = ray.origin.getY() + tHit * degreesPerMeter.longitudeDegrees;
+		point.altitudeMeters = ray.origin.getZ() - tHit * ray.direction.getZ();
+		point.slantRangeMeters = tHit;
+		return point;
+	}
+
+	optional<RayHitResult> BlockSkipRayMarcher::checkCell(const Ray& ray, const Math::DegreesOffset& degreesPerMeter, const double latitude, const double longitude, double& t) const
+	{
+		optional<double>  hit = nullopt;
+		RayHitResult result;
+		optional<TerrainCell> cell = this->_heightProvider.getCellAt(latitude, longitude);
+		if (cell == nullopt)
+		{
+			result.hitStatus = RayHitStatus::NoTerrainData;
+			return result;
+		}
+
+		double tExit = this->metersToExit(cell.value().bounds, ray, degreesPerMeter);
+
+		if (t >= tExit)
+		{
+			spdlog::warn(Constants::Logs::RAY_MARCH_STUCK, tExit, t);
+			result.hitStatus = RayHitStatus::Miss;
+			return result;
+		}
+
+		hit = metersToCellHit(cell.value(), ray, t, tExit);
+		if (hit)
+		{
+			if (hit.value() == Constants::RayMarching::HIT_AT_DRONE_METERS)
+			{
+				spdlog::warn(Constants::Logs::DRONE_BELOW_GROUND_WARNING, ray.origin.getZ(), cell.value().heightMeters);
+			}
+			result.hitStatus = RayHitStatus::Hit;
+			result.intersectionPoint = buildHitPoint(ray, degreesPerMeter, hit.value());
+			return result;
+		}
+		t = tExit;
+		return nullopt;
+	}
+
+	bool BlockSkipRayMarcher::validatorRayPointsUp(const Ray& ray) const
+	{
+		if (ray.direction.getZ() <= 0)
+		{
+			return true;
+		}
+		return false;
 	}
 }
