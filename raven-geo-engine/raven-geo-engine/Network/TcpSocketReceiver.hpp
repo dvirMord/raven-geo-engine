@@ -12,7 +12,7 @@ namespace Network
     class TcpSocketReceiver : public ITelemetryReceiver
     {
     public:
-        TcpSocketReceiver(std::string host, int port);
+        TcpSocketReceiver(std::string host, int port, std::string droneId);
         ~TcpSocketReceiver() override;
 
         void start(FrameCallback onFrameReceived) override;
@@ -21,10 +21,12 @@ namespace Network
     private:
         void runWorkerLoop(FrameCallback onFrameReceived);
         bool connectToLts(asio::ip::tcp::socket& socket);
+        bool sendLiveStreamRequest(asio::ip::tcp::socket& socket);
         void parseAndDispatchFrame(const std::string& jsonLine, const FrameCallback& callback);
 
         std::string _host;
         int _port;
+        std::string _droneId;
         std::atomic<bool> _isRunning{ false };
         std::thread _workerThread;
 

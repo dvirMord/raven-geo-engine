@@ -3,14 +3,15 @@
 #include <nlohmann/json.hpp>
 #include <spdlog/spdlog.h>
 #include "../Common/Constants.hpp"
+#include "../Models/LtsRequestType.hpp"
 
 using json = nlohmann::json;
 using asio::ip::tcp;
 
 namespace Network
 {
-	TcpSocketReceiver::TcpSocketReceiver(std::string host, int port)
-		: _host(std::move(host)), _port(port)
+	TcpSocketReceiver::TcpSocketReceiver(std::string host, int port, std::string droneId)
+		: _host(std::move(host)), _port(port), _droneId(std::move(droneId))
 	{}
 
 	TcpSocketReceiver::~TcpSocketReceiver() 
@@ -62,6 +63,19 @@ namespace Network
 			return false;
 		}
 	}
+
+	bool TcpSocketReceiver::sendLiveStreamRequest(tcp::socket& socket)
+	{
+		json request = {
+			{ Constants::LtsRequest::TYPE_KEY, Models::toString(Models::LtsRequestType::LiveStream) },
+			{ Constants::LtsRequest::DRONE_ID_KEY, this->_droneId }
+		};
+		std::string line = request.dump() + Constants::Network::DELIMITER;
+
+		asio::error_code ec;
+		asio::write(socket, asio::buffer(line), ec);
+		return !ec;
+	}
 	
 	void TcpSocketReceiver::runWorkerLoop(FrameCallback onFrameReceived)
 	{
@@ -83,6 +97,16 @@ namespace Network
 			}
 
 			spdlog::info(Constants::Logs::CONNECTED_SUCCESS);
+
+			if (!sendLiveStreamRequest(*_socket))
+			{
+				spdlog::warn(Constants::Logs::SUBSCRIBE_FAILED);
+				asio::error_code closeError;
+				this->_socket->close(closeError);
+				std::this_thread::sleep_for(std::chrono::seconds(Constants::Network::RECONNECT_DELAY_SECONDS));
+				continue;
+			}
+			spdlog::info(Constants::Logs::SUBSCRIBE_SENT, this->_droneId);
 
 			asio::streambuf streamBuffer;
 			while (_isRunning.load())
