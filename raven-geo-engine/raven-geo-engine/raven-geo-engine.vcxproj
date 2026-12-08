@@ -169,6 +169,7 @@
     <ClInclude Include="Models\RayHitResult.hpp" />
     <ClInclude Include="Models\TerrainBlock.hpp" />
     <ClInclude Include="Models\TerrainCell.hpp" />
+    <ClInclude Include="Models\LtsRequestType.hpp" />
     <ClInclude Include="Network\ITelemetryReceiver.hpp" />
     <ClInclude Include="Network\TcpSocketReceiver.hpp" />
     <ClInclude Include="Math\IGeoCalculator.hpp" />

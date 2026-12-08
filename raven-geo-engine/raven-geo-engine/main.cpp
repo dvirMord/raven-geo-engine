@@ -71,8 +71,15 @@ int main()
 
 	BlockSkipRayMarcher rayMarcher(heightProvider);
 
+    const char* droneId = std::getenv(Constants::DotEnv::DRONE_ID_ENV_VAR);
+    if (droneId == nullptr)
+    {
+        spdlog::error(Constants::Logs::DRONE_ID_MISSING, Constants::DotEnv::DRONE_ID_ENV_VAR, Constants::DotEnv::DRONE_ID_ENV_VAR);
+        return 1;
+    }
+
     auto calculator = std::make_shared<Math::GeoCalculator>();
-    Network::TcpSocketReceiver receiver(Constants::Network::DEFAULT_HOST, Constants::Network::LTS_SOCKET_PORT);
+    Network::TcpSocketReceiver receiver(Constants::Network::DEFAULT_HOST, Constants::Network::LTS_SOCKET_PORT, droneId);
 
     // counts the frames so each block of log lines can be told apart
     std::uint64_t frameNumber = 0;

@@ -92,6 +92,9 @@
     <ClInclude Include="Models\TerrainCell.hpp">
       <Filter>Header Files\Models</Filter>
     </ClInclude>
+    <ClInclude Include="Models\LtsRequestType.hpp">
+      <Filter>Header Files\Models</Filter>
+    </ClInclude>
     <ClInclude Include="Network\ITelemetryReceiver.hpp">
       <Filter>Header Files\Network</Filter>
     </ClInclude>

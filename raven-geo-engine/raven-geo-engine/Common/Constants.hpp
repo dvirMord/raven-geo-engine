@@ -12,6 +12,14 @@ namespace Constants
         inline constexpr char DELIMITER = '\n';
     }
 
+    namespace LtsRequest
+    {
+        inline constexpr char TYPE_KEY[] = "type";
+        inline constexpr char DRONE_ID_KEY[] = "droneId";
+        inline constexpr char LIVE_STREAM[] = "liveStream";
+        inline constexpr char GET_FRAME[] = "getFrame";
+    }
+
     namespace Logs 
     {
         inline constexpr char ENGINE_STARTING[] = "Starting raven-geo-engine...";
@@ -22,6 +30,9 @@ namespace Constants
         inline constexpr char CONNECTION_LOST[] = "Connection lost with LTS. Attempting to reconnect...";
         inline constexpr char PARSE_ERROR[] = "Failed to parse telemetry JSON: {}";
         inline constexpr char RUNNING_WAITING[] = "Running... Press ENTER to exit.";
+        inline constexpr char SUBSCRIBE_SENT[] = "Asked LTS for the live stream of drone {}";
+        inline constexpr char SUBSCRIBE_FAILED[] = "Could not send the live stream request to LTS. Retrying...";
+        inline constexpr char DRONE_ID_MISSING[] = "Environment variable {} is not set - add it to the .env file, e.g. {}=uav-truck-01";
         inline constexpr char CALC_RAY[] = "  drone    {:.6f}, {:.6f} | alt {:.1f} m | looking N {:+.3f} E {:+.3f} D {:+.3f}";
 		inline constexpr char CALC_Z_POINT_WARNING[] = "The ray is pointing upwards / above the horizon (negative z direction): Ray: {}";
 		inline constexpr char DRONE_BELOW_GROUND_WARNING[] = "The drone is below the ground level. Drone altitude: {:.2f} m, ground altitude: {:.2f} m";
@@ -65,8 +76,10 @@ namespace Constants
 
     namespace DotEnv
     {
-        // read from the working folder - in Visual Studio that is the project folder, next to main.cpp
         inline constexpr char FILE_NAME[] = ".env";
+
+        // which drone this engine asks LTS for
+        inline constexpr char DRONE_ID_ENV_VAR[] = "RAVEN_DRONE_ID";
     }
 
     namespace GeoTiff
@@ -98,19 +111,16 @@ namespace Constants
             "RAVEN_DSM_TILE_NORTH_CAROLINA",
         };
 
-        // cells per block - each block keeps its max height so a ray can skip it. 16 measured fastest on real flights (rays cross ~100-200 cells, best block is about the square root of that); 60 was 2x slower
         inline constexpr uint16_t BLOCK_SIZE = 16;
     }
 
     namespace RayMarching
     {
-        // the ray gives up after this many meters - past it earth curvature (~8 m at 10 km) makes the flat model wrong
+       
         inline constexpr double MAX_RAY_DISTANCE_METERS = 10000.0;
 
-        // how far past a cell's exit to look up the next cell - a point exactly on the border can return the same cell again
         inline constexpr double NEXT_CELL_NUDGE_METERS = 0.01;
 
-        // a hit this far along the ray is at the drone itself - the drone is under the ground
         inline constexpr double HIT_AT_DRONE_METERS = 0.0;
     }
 }
