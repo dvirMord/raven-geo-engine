@@ -21,6 +21,9 @@ using std::nullopt;
 
 namespace
 {
+	//that is in case the user chose a point to calc in the live
+	const std::optional<Models::PixelSelection> LIVE_STREAM_PIXEL = nullopt;
+
 	std::vector<std::string> readTilePaths()
 	{
 		std::vector<std::string> tilePaths;
@@ -89,7 +92,7 @@ int main()
 		spdlog::info(Constants::Logs::START_CALC, ++frameNumber);
 
 		// a missing ray input would silently become a wrong ray, so skip the frame
-        std::vector<std::string> missingFields = calculator->findMissingRayFields(frame);
+        std::vector<std::string> missingFields = calculator->findMissingRayFields(frame, LIVE_STREAM_PIXEL);
         if (!missingFields.empty())
         {
             spdlog::warn(Constants::Logs::RAY_FIELDS_MISSING, fmt::join(missingFields, ", "));
@@ -97,7 +100,7 @@ int main()
         }
 
 		// Calculate the ray from the telemetry frame
-        Models::Ray ray = calculator->calculateRay(frame);
+        Models::Ray ray = calculator->calculateRay(frame, LIVE_STREAM_PIXEL);
 
 
 		// Calculate the ground intersection point from the ray and the ground

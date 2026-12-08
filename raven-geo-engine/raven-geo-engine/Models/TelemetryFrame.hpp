@@ -17,5 +17,7 @@ namespace Models
 		std::optional<double> frameCenterLatitude = std::nullopt;
 		std::optional<double> frameCenterLongitude = std::nullopt;
 		std::optional<double> frameCenterElevation = std::nullopt;
+		std::optional<double> horizontalFovDeg = std::nullopt;
+		std::optional<double> verticalFovDeg = std::nullopt;
     };
 } 

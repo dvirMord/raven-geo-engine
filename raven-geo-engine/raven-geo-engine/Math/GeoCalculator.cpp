@@ -8,17 +8,25 @@ using RavenMaths::Vector3D;
 
 namespace Math 
 {
-    Models::Ray GeoCalculator::calculateRay(const Models::TelemetryFrame& frame) 
+    Models::Ray GeoCalculator::calculateRay(const Models::TelemetryFrame& frame, const std::optional<PixelSelection>& selectedPixel)
     {
-        Models::Ray ray;
-
         // findMissingRayFields must pass before this, so every value exists
+
+        //if no pixel chosen calc the image center
+        Vector3D cameraVector(1.0, 0.0, 0.0);
+        if (selectedPixel.has_value())
+        {
+            cameraVector = this->pixelToCameraVector(selectedPixel.value(), frame.horizontalFovDeg.value(), frame.verticalFovDeg.value());
+        }
+
+        Models::Ray ray;
         ray.direction = this->calculateVWorld(
             frame.platformRollDeg.value(),
             frame.platformPitchDeg.value(),
             frame.platformHeadingDeg.value(),
             frame.gimbalAzimuthDeg.value(),
-            frame.gimbalElevationDeg.value()
+            frame.gimbalElevationDeg.value(),
+            cameraVector
         );
 
         ray.origin = RavenMaths::Vector3D(
@@ -31,7 +39,7 @@ namespace Math
         return ray;
     }
 
-    std::vector<std::string> GeoCalculator::findMissingRayFields(const Models::TelemetryFrame& frame)
+    std::vector<std::string> GeoCalculator::findMissingRayFields(const Models::TelemetryFrame& frame, const std::optional<PixelSelection>& selectedPixel)
     {
         std::vector<std::string> missingFields;
 
@@ -43,6 +51,13 @@ namespace Math
         if (!frame.platformRollDeg) missingFields.push_back(Constants::TelemetryJsonKeys::PLATFORM_ROLL_DEG);
         if (!frame.gimbalAzimuthDeg) missingFields.push_back(Constants::TelemetryJsonKeys::GIMBAL_AZIMUTH_DEG);
         if (!frame.gimbalElevationDeg) missingFields.push_back(Constants::TelemetryJsonKeys::GIMBAL_ELEVATION_DEG);
+
+        // the image center doesn't need the FOV, any other pixel does
+        if (selectedPixel.has_value())
+        {
+            if (!frame.horizontalFovDeg) missingFields.push_back(Constants::TelemetryJsonKeys::HORIZONTAL_FOV_DEG);
+            if (!frame.verticalFovDeg) missingFields.push_back(Constants::TelemetryJsonKeys::VERTICAL_FOV_DEG);
+        }
 
         return missingFields;
     }
@@ -84,10 +99,8 @@ namespace Math
 
     Vector3D GeoCalculator::calculateVWorld(
         double uavRollDeg, double uavPitchDeg, double uavYawDeg,
-        double gimbalPanDeg, double gimbalTiltDeg)
+        double gimbalPanDeg, double gimbalTiltDeg, const Vector3D& vCam)
     {
-        Vector3D vCam(1.0, 0.0, 0.0);
-
         Matrix3x3 rTotal = calculateCameraToWorldMatrix(
             uavRollDeg, uavPitchDeg, uavYawDeg,
             gimbalPanDeg, gimbalTiltDeg
@@ -143,5 +156,23 @@ namespace Math
 			std::sin(deltaLambda / 2) * std::sin(deltaLambda / 2);
         double c = 2 * std::atan2(std::sqrt(a), std::sqrt(1 - a));
 		return Constants::Math::EARTH_RADIUS_M * c;
+    }
+
+
+    Vector3D GeoCalculator::pixelToCameraVector(const PixelSelection& pixel, double horizontalFovDeg, double verticalFovDeg)
+    {
+        double imageCenterX = pixel.imageWidthPixels / 2.0;
+        double imageCenterY = pixel.imageHeightPixels / 2.0;
+
+        double fractionToEdgeX = (pixel.selectedPixelX - imageCenterX) / imageCenterX;
+        double fractionToEdgeY = (pixel.selectedPixelY - imageCenterY) / imageCenterY;
+
+        double screenHalfWidth = std::tan(toRadians(horizontalFovDeg) / 2.0);
+        double screenHalfHeight = std::tan(toRadians(verticalFovDeg) / 2.0);
+
+        double rightOffset = fractionToEdgeX * screenHalfWidth;
+        double downOffset = fractionToEdgeY * screenHalfHeight;
+
+        return Vector3D(1.0, rightOffset, downOffset).normalize();
     }
 }   

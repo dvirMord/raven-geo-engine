@@ -66,6 +66,8 @@ namespace Constants
 		inline constexpr char FRAME_CENTER_LATITUDE[] = "FrameCenterLatitude"; 
 		inline constexpr char FRAME_CENTER_LONGITUDE[] = "FrameCenterLongitude";
 		inline constexpr char FRAME_CENTER_ELEVATION[] = "FrameCenterElevation";
+		inline constexpr char HORIZONTAL_FOV_DEG[] = "HorizontalFovDeg";
+		inline constexpr char VERTICAL_FOV_DEG[] = "VerticalFovDeg";
     }
 
     namespace Math 

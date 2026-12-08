@@ -155,6 +155,8 @@ namespace Network
 			frame.frameCenterLatitude = j.value(Constants::TelemetryJsonKeys::FRAME_CENTER_LATITUDE, std::optional<double>{});
 			frame.frameCenterLongitude = j.value(Constants::TelemetryJsonKeys::FRAME_CENTER_LONGITUDE, std::optional<double>{});
 			frame.frameCenterElevation = j.value(Constants::TelemetryJsonKeys::FRAME_CENTER_ELEVATION, std::optional<double>{});
+			frame.horizontalFovDeg = j.value(Constants::TelemetryJsonKeys::HORIZONTAL_FOV_DEG, std::optional<double>{});
+			frame.verticalFovDeg = j.value(Constants::TelemetryJsonKeys::VERTICAL_FOV_DEG, std::optional<double>{});
 
 			callback(frame);
 		}

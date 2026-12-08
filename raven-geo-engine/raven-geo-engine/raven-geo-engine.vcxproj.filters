@@ -86,6 +86,9 @@
     <ClInclude Include="Models\RayHitResult.hpp">
       <Filter>Header Files\Models</Filter>
     </ClInclude>
+    <ClInclude Include="Models\PixelSelection.hpp">
+      <Filter>Header Files\Models</Filter>
+    </ClInclude>
     <ClInclude Include="Models\TerrainBlock.hpp">
       <Filter>Header Files\Models</Filter>
     </ClInclude>
