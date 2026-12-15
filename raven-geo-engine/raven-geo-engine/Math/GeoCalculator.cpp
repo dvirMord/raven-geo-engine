@@ -34,8 +34,6 @@ namespace Math
             frame.sensorLongitude.value(),
             frame.sensorAltitudeMeters.value()
         );
-        spdlog::info(Constants::Logs::CALC_RAY, ray.origin.getX(), ray.origin.getY(), ray.origin.getZ(),
-            ray.direction.getX(), ray.direction.getY(), ray.direction.getZ());
         return ray;
     }
 

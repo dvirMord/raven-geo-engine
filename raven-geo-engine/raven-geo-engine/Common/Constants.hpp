@@ -111,13 +111,8 @@ namespace Constants
         inline constexpr char RUNNING_WAITING[] = "Running... Press ENTER to exit.";
         inline constexpr char SUBSCRIBE_SENT[] = "Asked LTS for the live stream of drone {}";
         inline constexpr char SUBSCRIBE_FAILED[] = "Could not send the live stream request to LTS. Retrying...";
-        inline constexpr char CALC_RAY[] = "  drone    {:.6f}, {:.6f} | alt {:.1f} m | looking N {:+.3f} E {:+.3f} D {:+.3f}";
 		inline constexpr char CALC_Z_POINT_WARNING[] = "The ray is pointing upwards / above the horizon (negative z direction): Ray: {}";
 		inline constexpr char DRONE_BELOW_GROUND_WARNING[] = "The drone is below the ground level. Drone altitude: {:.2f} m, ground altitude: {:.2f} m";
-		inline constexpr char CALC_GROUND_INTERSECTION_ERROR[] = "  HIT      {:.6f}, {:.6f} | ground {:.1f} m | range {:.0f} m | {:.1f} m from frame center";
-		inline constexpr char CALC_GROUND_INTERSECTION[] = "  HIT      {:.6f}, {:.6f} | ground {:.1f} m | range {:.0f} m";
-		inline constexpr char RAY_FIELDS_MISSING[] = "  SKIPPED  missing telemetry fields: [{}]";
-		inline constexpr char FRAME_CENTER_LATITUDE_AND_LONGITUDE_MISSING[] = "  (no frame center in the telemetry - can't measure the error)";
 		inline constexpr char TILE_LOADED[] = "Loaded terrain tile: {}";
 		inline constexpr char TILE_LOAD_FAILED[] = "Failed to load terrain tile: {}, skipped.";
 		inline constexpr char TILES_LOADED_SUMMARY[] = "Loaded {} of {} terrain tiles.";
@@ -126,12 +121,10 @@ namespace Constants
 		inline constexpr char DOTENV_LOADED[] = "Loaded settings from {}";
 		inline constexpr char DOTENV_NOT_FOUND[] = "No {} file in the working folder - using the system environment only.";
 		inline constexpr char RAY_MARCH_STUCK[] = "  ray march stuck: cell exit {:.3f} m is not past the current distance {:.3f} m - giving up as a miss";
-		inline constexpr char RAY_MARCH_MISS[] = "  MISS     the ray points up or stays above the terrain for {:.0f} m";
 		inline constexpr char HTTP_SERVER_LISTENING[] = "Pixel ray server listening on http://{}:{}{}";
 		inline constexpr char HTTP_SERVER_BIND_FAILED[] = "Pixel ray server could not take {}:{} - is another engine already running?";
 		inline constexpr char HTTP_RAY_ANSWERED[] = "  PIXEL    ({:.0f}, {:.0f}) -> {}";
 		inline constexpr char HTTP_RAY_BAD_REQUEST[] = "  PIXEL    bad request: {}";
-		inline constexpr char RAY_MARCH_NO_TERRAIN_DATA[] = "  NO DATA  the ray left the loaded DSM tiles before reaching the ground";
 		inline constexpr char UAV_MANAGER_URL_MISSING[] = "Environment variable {} is not set - add it to the .env file, e.g. {}=http://localhost:3000";
 		inline constexpr char UAV_MANAGER_NO_ANSWER[] = "uav-manager at {} did not answer: {}";
 		inline constexpr char UAV_MANAGER_BAD_STATUS[] = "uav-manager answered status {} instead of 200";
@@ -139,7 +132,12 @@ namespace Constants
 		inline constexpr char UAV_MANAGER_DRONES_FOUND[] = "uav-manager has {} live drones: [{}]";
 		inline constexpr char LIVE_DRONE_STARTED[] = "Live stream started for drone {}";
 		inline constexpr char LIVE_DRONE_STOPPED[] = "Live stream stopped for drone {} - uav-manager no longer lists it";
-		inline constexpr char LIVE_FRAME_START[] = "----- {} frame {} -----";
+		// one line per live frame - two drones log at the same time, so a frame must not be split over lines
+		inline constexpr char LIVE_FRAME_HIT[] = "{} #{} | drone {:.6f}, {:.6f} alt {:.1f} m | HIT {:.6f}, {:.6f} ground {:.1f} m | range {:.0f} m | {:.1f} m from frame center";
+		inline constexpr char LIVE_FRAME_HIT_NO_FRAME_CENTER[] = "{} #{} | drone {:.6f}, {:.6f} alt {:.1f} m | HIT {:.6f}, {:.6f} ground {:.1f} m | range {:.0f} m | no frame center to compare";
+		inline constexpr char LIVE_FRAME_MISS[] = "{} #{} | drone {:.6f}, {:.6f} alt {:.1f} m | MISS the ray points up or stays above the terrain for {:.0f} m";
+		inline constexpr char LIVE_FRAME_NO_TERRAIN_DATA[] = "{} #{} | drone {:.6f}, {:.6f} alt {:.1f} m | NO DATA the ray left the loaded DSM tiles before reaching the ground";
+		inline constexpr char LIVE_FRAME_SKIPPED[] = "{} #{} | SKIPPED missing telemetry fields: [{}]";
     }
 
     namespace TelemetryJsonKeys 

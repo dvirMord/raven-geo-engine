@@ -18,21 +18,24 @@ namespace
 	// the live stream has no chosen pixel - the ray goes through the image center
 	const std::optional<Models::PixelSelection> LIVE_STREAM_PIXEL = nullopt;
 
-	void logHitPoint(const TelemetryFrame& frame, const GroundIntersection& hitPoint, Math::IGeoCalculator& calculator)
+	// ray.origin holds the drone: X = latitude, Y = longitude, Z = altitude
+	void logHit(const std::string& droneId, std::uint64_t frameNumber, const TelemetryFrame& frame,
+		const Models::Ray& ray, const GroundIntersection& hitPoint, Math::IGeoCalculator& calculator)
 	{
 		if (frame.frameCenterLatitude != nullopt && frame.frameCenterLongitude != nullopt)
 		{
 			double errorMeters = calculator.haversineDistanceMeters(
 				hitPoint.latitude, hitPoint.longitude, frame.frameCenterLatitude.value(), frame.frameCenterLongitude.value());
 
-			spdlog::info(Constants::Logs::CALC_GROUND_INTERSECTION_ERROR,
+			spdlog::info(Constants::Logs::LIVE_FRAME_HIT, droneId, frameNumber,
+				ray.origin.getX(), ray.origin.getY(), ray.origin.getZ(),
 				hitPoint.latitude, hitPoint.longitude, hitPoint.altitudeMeters, hitPoint.slantRangeMeters, errorMeters);
 		}
 		else
 		{
-			spdlog::info(Constants::Logs::CALC_GROUND_INTERSECTION,
+			spdlog::info(Constants::Logs::LIVE_FRAME_HIT_NO_FRAME_CENTER, droneId, frameNumber,
+				ray.origin.getX(), ray.origin.getY(), ray.origin.getZ(),
 				hitPoint.latitude, hitPoint.longitude, hitPoint.altitudeMeters, hitPoint.slantRangeMeters);
-			spdlog::warn(Constants::Logs::FRAME_CENTER_LATITUDE_AND_LONGITUDE_MISSING);
 		}
 	}
 }
@@ -99,16 +102,14 @@ namespace Live
 		spdlog::info(Constants::Logs::LIVE_DRONE_STARTED, droneId);
 	}
 
-	// runs on the receiver's own thread
+	// runs on the receiver's own thread. every outcome is one log call, so two drones can't mix their lines
 	void LiveStreamManager::handleFrame(const std::string& droneId, std::uint64_t frameNumber, const TelemetryFrame& frame)
 	{
-		spdlog::info(Constants::Logs::LIVE_FRAME_START, droneId, frameNumber);
-
 		// a missing ray input would silently become a wrong ray, so skip the frame
 		std::vector<std::string> missingFields = _calculator.findMissingRayFields(frame, LIVE_STREAM_PIXEL);
 		if (!missingFields.empty())
 		{
-			spdlog::warn(Constants::Logs::RAY_FIELDS_MISSING, fmt::join(missingFields, ", "));
+			spdlog::warn(Constants::Logs::LIVE_FRAME_SKIPPED, droneId, frameNumber, fmt::join(missingFields, ", "));
 			return;
 		}
 
@@ -118,13 +119,15 @@ namespace Live
 		switch (hitPoint.hitStatus)
 		{
 		case RayHitStatus::Hit:
-			logHitPoint(frame, hitPoint.intersectionPoint.value(), _calculator);
+			logHit(droneId, frameNumber, frame, ray, hitPoint.intersectionPoint.value(), _calculator);
 			break;
 		case RayHitStatus::Miss:
-			spdlog::info(Constants::Logs::RAY_MARCH_MISS, Constants::RayMarching::MAX_RAY_DISTANCE_METERS);
+			spdlog::info(Constants::Logs::LIVE_FRAME_MISS, droneId, frameNumber,
+				ray.origin.getX(), ray.origin.getY(), ray.origin.getZ(), Constants::RayMarching::MAX_RAY_DISTANCE_METERS);
 			break;
 		case RayHitStatus::NoTerrainData:
-			spdlog::warn(Constants::Logs::RAY_MARCH_NO_TERRAIN_DATA);
+			spdlog::warn(Constants::Logs::LIVE_FRAME_NO_TERRAIN_DATA, droneId, frameNumber,
+				ray.origin.getX(), ray.origin.getY(), ray.origin.getZ());
 			break;
 		}
 	}
