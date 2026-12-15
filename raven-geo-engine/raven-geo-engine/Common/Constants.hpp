@@ -20,6 +20,65 @@ namespace Constants
         inline constexpr char GET_FRAME[] = "getFrame";
     }
 
+    // the HTTP server where clients ask for the ray of a chosen pixel
+    namespace RayHttpServer
+    {
+        inline constexpr char HOST[] = "127.0.0.1";
+        inline constexpr int PORT = 18090;
+        inline constexpr char RAY_ROUTE[] = "/api/engine/v1/ray";
+        inline constexpr char JSON_CONTENT_TYPE[] = "application/json";
+
+        inline constexpr int STATUS_OK = 200;
+        inline constexpr int STATUS_BAD_REQUEST = 400;
+    }
+
+    namespace RayRequestJsonKeys
+    {
+        // the telemetry block uses the same keys as TelemetryJsonKeys
+        inline constexpr char TELEMETRY[] = "telemetry";
+        inline constexpr char PIXEL[] = "pixel";
+
+        inline constexpr char SELECTED_PIXEL_X[] = "selectedPixelX";
+        inline constexpr char SELECTED_PIXEL_Y[] = "selectedPixelY";
+        inline constexpr char IMAGE_WIDTH_PIXELS[] = "imageWidthPixels";
+        inline constexpr char IMAGE_HEIGHT_PIXELS[] = "imageHeightPixels";
+    }
+
+    namespace RayResponseJsonKeys
+    {
+        inline constexpr char RAY[] = "ray";
+        inline constexpr char ORIGIN[] = "origin";
+        inline constexpr char DIRECTION[] = "direction";
+        inline constexpr char HIT_STATUS[] = "hitStatus";
+        inline constexpr char HIT[] = "hit";
+
+        inline constexpr char LATITUDE[] = "latitude";
+        inline constexpr char LONGITUDE[] = "longitude";
+        inline constexpr char ALTITUDE_METERS[] = "altitudeMeters";
+        inline constexpr char SLANT_RANGE_METERS[] = "slantRangeMeters";
+
+        inline constexpr char NORTH[] = "north";
+        inline constexpr char EAST[] = "east";
+        inline constexpr char DOWN[] = "down";
+
+        // values of hitStatus
+        inline constexpr char STATUS_HIT[] = "Hit";
+        inline constexpr char STATUS_MISS[] = "Miss";
+        inline constexpr char STATUS_NO_TERRAIN_DATA[] = "NoTerrainData";
+
+        // body of a 400 answer. not named ERROR - windows.h has a macro with that name
+        inline constexpr char ERROR_MESSAGE[] = "error";
+        inline constexpr char MISSING_FIELDS[] = "missingFields";
+    }
+
+    namespace RayHttpErrors
+    {
+        inline constexpr char INVALID_JSON[] = "The body is not valid JSON";
+        inline constexpr char IMAGE_SIZE_INVALID[] = "Image width and height must be bigger than 0";
+        inline constexpr char PIXEL_OUTSIDE_IMAGE[] = "The selected pixel is outside the image";
+        inline constexpr char TELEMETRY_FIELDS_MISSING[] = "Telemetry fields needed for the ray are missing";
+    }
+
     namespace Logs 
     {
         inline constexpr char ENGINE_STARTING[] = "Starting raven-geo-engine...";
@@ -50,6 +109,10 @@ namespace Constants
 		inline constexpr char DOTENV_NOT_FOUND[] = "No {} file in the working folder - using the system environment only.";
 		inline constexpr char RAY_MARCH_STUCK[] = "  ray march stuck: cell exit {:.3f} m is not past the current distance {:.3f} m - giving up as a miss";
 		inline constexpr char RAY_MARCH_MISS[] = "  MISS     the ray points up or stays above the terrain for {:.0f} m";
+		inline constexpr char HTTP_SERVER_LISTENING[] = "Pixel ray server listening on http://{}:{}{}";
+		inline constexpr char HTTP_SERVER_BIND_FAILED[] = "Pixel ray server could not take {}:{} - is another engine already running?";
+		inline constexpr char HTTP_RAY_ANSWERED[] = "  PIXEL    ({:.0f}, {:.0f}) -> {}";
+		inline constexpr char HTTP_RAY_BAD_REQUEST[] = "  PIXEL    bad request: {}";
 		inline constexpr char RAY_MARCH_NO_TERRAIN_DATA[] = "  NO DATA  the ray left the loaded DSM tiles before reaching the ground";
     }
 

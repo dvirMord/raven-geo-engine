@@ -11,6 +11,7 @@
 #include "Math/GeoCalculator.hpp"
 #include "Terrain/GeoTiffHeightProvider.hpp"
 #include "RayMarching/BlockSkipRayMarcher.hpp"
+#include "Network/RayHttpServer.hpp"
 
 using RayMarching::BlockSkipRayMarcher;
 using RayMarching::IRayMarching;
@@ -82,6 +83,13 @@ int main()
     }
 
     auto calculator = std::make_shared<Math::GeoCalculator>();
+
+	Network::RayHttpServer rayHttpServer(*calculator, rayMarcher);
+	if (!rayHttpServer.start())
+	{
+		return 1;
+	}
+
     Network::TcpSocketReceiver receiver(Constants::Network::DEFAULT_HOST, Constants::Network::LTS_SOCKET_PORT, droneId);
 
     // counts the frames so each block of log lines can be told apart
@@ -101,8 +109,6 @@ int main()
 
 		// Calculate the ray from the telemetry frame
         Models::Ray ray = calculator->calculateRay(frame, LIVE_STREAM_PIXEL);
-
-
 		// Calculate the ground intersection point from the ray and the ground
 		
 		RayHitResult hitPoint = rayMarcher.getFirstHit(ray);
@@ -126,6 +132,7 @@ int main()
     std::cin.get();
 
     spdlog::info(Constants::Logs::ENGINE_STOPPING);
+	rayHttpServer.stop();
     receiver.stop();
 
     return 0;
