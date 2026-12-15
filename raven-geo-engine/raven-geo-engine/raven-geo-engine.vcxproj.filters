@@ -43,6 +43,12 @@
     <Filter Include="Source Files\RayMarching">
       <UniqueIdentifier>{81675f7c-152a-4d32-9cec-e08efec2d755}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\Live">
+      <UniqueIdentifier>{5d8f1c2a-7b3e-4a9d-8e6f-2c4b1a9d7e30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Live">
+      <UniqueIdentifier>{6e9a2d3b-8c4f-4bae-9f70-3d5c2bae8f41}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Common\DotEnv.cpp">
@@ -71,6 +77,12 @@
     </ClCompile>
     <ClCompile Include="RayMarching\BlockSkipRayMarcher.cpp">
       <Filter>Source Files\RayMarching</Filter>
+    </ClCompile>
+    <ClCompile Include="Network\UavManagerClient.cpp">
+      <Filter>Source Files\Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Live\LiveStreamManager.cpp">
+      <Filter>Source Files\Live</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -148,6 +160,12 @@
     </ClInclude>
     <ClInclude Include="RayMarching\BlockSkipRayMarcher.hpp">
       <Filter>Header Files\RayMarching</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\UavManagerClient.hpp">
+      <Filter>Header Files\Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Live\LiveStreamManager.hpp">
+      <Filter>Header Files\Live</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -32,6 +32,26 @@ namespace Constants
         inline constexpr int STATUS_BAD_REQUEST = 400;
     }
 
+    // the engine asks uav-manager which drones exist
+    namespace UavManager
+    {
+        inline constexpr char DEVICES_ROUTE[] = "/devices";
+        inline constexpr int REQUEST_TIMEOUT_SECONDS = 5;
+        inline constexpr int STATUS_OK = 200;
+    }
+
+    // fields of a device in the GET /devices answer
+    namespace DeviceJsonKeys
+    {
+        inline constexpr char ID[] = "id";
+        inline constexpr char STATE[] = "state";
+        inline constexpr char CHANNELS[] = "channels";
+        inline constexpr char TYPE[] = "type";
+
+        inline constexpr char STATE_ACTIVE[] = "ACTIVE";
+        inline constexpr char CHANNEL_TYPE_TELEMETRY[] = "TELEMETRY";
+    }
+
     namespace RayRequestJsonKeys
     {
         // the telemetry block uses the same keys as TelemetryJsonKeys
@@ -91,7 +111,6 @@ namespace Constants
         inline constexpr char RUNNING_WAITING[] = "Running... Press ENTER to exit.";
         inline constexpr char SUBSCRIBE_SENT[] = "Asked LTS for the live stream of drone {}";
         inline constexpr char SUBSCRIBE_FAILED[] = "Could not send the live stream request to LTS. Retrying...";
-        inline constexpr char DRONE_ID_MISSING[] = "Environment variable {} is not set - add it to the .env file, e.g. {}=uav-truck-01";
         inline constexpr char CALC_RAY[] = "  drone    {:.6f}, {:.6f} | alt {:.1f} m | looking N {:+.3f} E {:+.3f} D {:+.3f}";
 		inline constexpr char CALC_Z_POINT_WARNING[] = "The ray is pointing upwards / above the horizon (negative z direction): Ray: {}";
 		inline constexpr char DRONE_BELOW_GROUND_WARNING[] = "The drone is below the ground level. Drone altitude: {:.2f} m, ground altitude: {:.2f} m";
@@ -99,7 +118,6 @@ namespace Constants
 		inline constexpr char CALC_GROUND_INTERSECTION[] = "  HIT      {:.6f}, {:.6f} | ground {:.1f} m | range {:.0f} m";
 		inline constexpr char RAY_FIELDS_MISSING[] = "  SKIPPED  missing telemetry fields: [{}]";
 		inline constexpr char FRAME_CENTER_LATITUDE_AND_LONGITUDE_MISSING[] = "  (no frame center in the telemetry - can't measure the error)";
-		inline constexpr char START_CALC[] = "----- frame {} -----";
 		inline constexpr char TILE_LOADED[] = "Loaded terrain tile: {}";
 		inline constexpr char TILE_LOAD_FAILED[] = "Failed to load terrain tile: {}, skipped.";
 		inline constexpr char TILES_LOADED_SUMMARY[] = "Loaded {} of {} terrain tiles.";
@@ -114,6 +132,14 @@ namespace Constants
 		inline constexpr char HTTP_RAY_ANSWERED[] = "  PIXEL    ({:.0f}, {:.0f}) -> {}";
 		inline constexpr char HTTP_RAY_BAD_REQUEST[] = "  PIXEL    bad request: {}";
 		inline constexpr char RAY_MARCH_NO_TERRAIN_DATA[] = "  NO DATA  the ray left the loaded DSM tiles before reaching the ground";
+		inline constexpr char UAV_MANAGER_URL_MISSING[] = "Environment variable {} is not set - add it to the .env file, e.g. {}=http://localhost:3000";
+		inline constexpr char UAV_MANAGER_NO_ANSWER[] = "uav-manager at {} did not answer: {}";
+		inline constexpr char UAV_MANAGER_BAD_STATUS[] = "uav-manager answered status {} instead of 200";
+		inline constexpr char UAV_MANAGER_BAD_JSON[] = "Could not read the devices list from uav-manager: {}";
+		inline constexpr char UAV_MANAGER_DRONES_FOUND[] = "uav-manager has {} live drones: [{}]";
+		inline constexpr char LIVE_DRONE_STARTED[] = "Live stream started for drone {}";
+		inline constexpr char LIVE_DRONE_STOPPED[] = "Live stream stopped for drone {} - uav-manager no longer lists it";
+		inline constexpr char LIVE_FRAME_START[] = "----- {} frame {} -----";
     }
 
     namespace TelemetryJsonKeys 
@@ -143,8 +169,7 @@ namespace Constants
     {
         inline constexpr char FILE_NAME[] = ".env";
 
-        // which drone this engine asks LTS for
-        inline constexpr char DRONE_ID_ENV_VAR[] = "RAVEN_DRONE_ID";
+        inline constexpr char UAV_MANAGER_URL_ENV_VAR[] = "RAVEN_UAV_MANAGER_URL";
     }
 
     namespace GeoTiff
