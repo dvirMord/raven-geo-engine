@@ -158,7 +158,6 @@
     <ClCompile Include="Terrain\GeoTiffHeightProvider.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\..\..\Downloads\json.hpp" />
     <ClInclude Include="Common\Constants.hpp" />
     <ClInclude Include="Common\DotEnv.hpp" />
     <ClInclude Include="Network\UavManagerClient.hpp" />

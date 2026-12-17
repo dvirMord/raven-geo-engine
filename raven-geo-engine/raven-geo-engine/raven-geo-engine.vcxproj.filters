@@ -140,9 +140,6 @@
     <ClInclude Include="Math\GeoConversions.hpp">
       <Filter>Header Files\Math</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\..\..\..\Downloads\json.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Models\GroundIntersection.hpp">
       <Filter>Header Files\Models</Filter>
     </ClInclude>
