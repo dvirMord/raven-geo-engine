@@ -74,4 +74,28 @@ namespace Network
 			return std::nullopt;
 		}
 	}
+
+	bool UavManagerClient::registerWebhook(const std::string& webhookUrl)
+	{
+		json requestJson;
+		requestJson[Constants::UavManager::WEBHOOK_URL_KEY] = webhookUrl;
+
+		httplib::Result result = _client.Post(Constants::UavManager::WEBHOOKS_ROUTE,
+			requestJson.dump(), Constants::RayHttpServer::JSON_CONTENT_TYPE);
+
+		if (!result)
+		{
+			spdlog::error(Constants::Logs::WEBHOOK_REGISTER_FAILED, webhookUrl, httplib::to_string(result.error()));
+			return false;
+		}
+
+		if (result->status != Constants::UavManager::STATUS_NO_CONTENT)
+		{
+			spdlog::error(Constants::Logs::WEBHOOK_REGISTER_FAILED, webhookUrl, result->status);
+			return false;
+		}
+
+		spdlog::info(Constants::Logs::WEBHOOK_REGISTERED, webhookUrl);
+		return true;
+	}
 }

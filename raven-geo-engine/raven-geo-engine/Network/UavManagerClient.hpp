@@ -11,6 +11,7 @@ namespace Network
     public:
         explicit UavManagerClient(const std::string& uavManagerUrl);
         std::optional<std::vector<std::string>> getActiveDroneIds();
+        bool registerWebhook(const std::string& webhookUrl);
 
     private:
         std::string _uavManagerUrl;

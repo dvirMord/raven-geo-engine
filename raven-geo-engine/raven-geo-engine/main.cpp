@@ -48,6 +48,13 @@ int main()
         return 1;
     }
 
+    const char* engineUrl = std::getenv(Constants::DotEnv::ENGINE_URL_ENV_VAR);
+    if (engineUrl == nullptr)
+    {
+        spdlog::error(Constants::Logs::ENGINE_URL_MISSING, Constants::DotEnv::ENGINE_URL_ENV_VAR, Constants::DotEnv::ENGINE_URL_ENV_VAR);
+        return 1;
+    }
+
     // load every terrain tile once, before any frame arrives.
     // created first so it outlives the calculator that borrows it
     GeoTiffHeightProvider heightProvider(readTilePaths());
@@ -65,6 +72,7 @@ int main()
 		return 1;
 	}
 
+	uavManagerClient.registerWebhook(std::string(engineUrl) + Constants::RayHttpServer::DEVICES_CHANGED_ROUTE);
 	liveStreamManager.syncWithUavManager();
 
     spdlog::info(Constants::Logs::RUNNING_WAITING);

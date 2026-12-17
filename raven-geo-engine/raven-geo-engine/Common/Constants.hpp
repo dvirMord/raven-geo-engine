@@ -38,8 +38,11 @@ namespace Constants
     namespace UavManager
     {
         inline constexpr char DEVICES_ROUTE[] = "/devices";
+        inline constexpr char WEBHOOKS_ROUTE[] = "/webhooks";
+        inline constexpr char WEBHOOK_URL_KEY[] = "url";
         inline constexpr int REQUEST_TIMEOUT_SECONDS = 5;
         inline constexpr int STATUS_OK = 200;
+        inline constexpr int STATUS_NO_CONTENT = 204;
     }
 
     // fields of a device in the GET /devices answer
@@ -130,6 +133,9 @@ namespace Constants
 		inline constexpr char DEVICES_CHANGED_RECEIVED[] = "uav-manager says the devices changed, syncing the live drones";
 		inline constexpr char DEVICES_CHANGED_SYNC_FAILED[] = "Could not sync after the devices changed, the live drones stay as they were";
 		inline constexpr char UAV_MANAGER_URL_MISSING[] = "Environment variable {} is not set - add it to the .env file, e.g. {}=http://localhost:3000";
+		inline constexpr char ENGINE_URL_MISSING[] = "Environment variable {} is not set - add it to the .env file, e.g. {}=http://localhost:18090";
+		inline constexpr char WEBHOOK_REGISTERED[] = "Registered at uav-manager, it will report device changes to {}";
+		inline constexpr char WEBHOOK_REGISTER_FAILED[] = "Could not register {} at uav-manager ({}), device changes will not reach the engine";
 		inline constexpr char UAV_MANAGER_NO_ANSWER[] = "uav-manager at {} did not answer: {}";
 		inline constexpr char UAV_MANAGER_BAD_STATUS[] = "uav-manager answered status {} instead of 200";
 		inline constexpr char UAV_MANAGER_BAD_JSON[] = "Could not read the devices list from uav-manager: {}";
@@ -172,6 +178,7 @@ namespace Constants
         inline constexpr char FILE_NAME[] = ".env";
 
         inline constexpr char UAV_MANAGER_URL_ENV_VAR[] = "RAVEN_UAV_MANAGER_URL";
+        inline constexpr char ENGINE_URL_ENV_VAR[] = "RAVEN_ENGINE_URL";
     }
 
     namespace GeoTiff
