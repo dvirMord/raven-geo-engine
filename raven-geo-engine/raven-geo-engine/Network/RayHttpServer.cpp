@@ -101,8 +101,9 @@ namespace
 
 namespace Network
 {
-	RayHttpServer::RayHttpServer(Math::IGeoCalculator& calculator, const RayMarching::IRayMarching& rayMarcher)
-		:_calculator(calculator), _rayMarcher(rayMarcher)
+	RayHttpServer::RayHttpServer(Math::IGeoCalculator& calculator, const RayMarching::IRayMarching& rayMarcher,
+		Live::LiveStreamManager& liveStreamManager)
+		:_calculator(calculator), _rayMarcher(rayMarcher), _liveStreamManager(liveStreamManager)
 	{}
 
 	RayHttpServer::~RayHttpServer()
@@ -116,6 +117,12 @@ namespace Network
 			[this](const httplib::Request& request, httplib::Response& response)
 			{
 				this->handleRayRequest(request,response);
+			});
+
+		this->_server.Post(Constants::RayHttpServer::DEVICES_CHANGED_ROUTE,
+			[this](const httplib::Request&, httplib::Response& response)
+			{
+				this->handleDevicesChanged(response);
 			});
 
 		// bind here and not in the thread, so a taken port is known right away
@@ -141,6 +148,20 @@ namespace Network
 		{
 			this->_serverThread.join();
 		}
+	}
+
+	void RayHttpServer::handleDevicesChanged(httplib::Response& response)
+	{
+		spdlog::info(Constants::Logs::DEVICES_CHANGED_RECEIVED);
+
+		if (!this->_liveStreamManager.syncWithUavManager())
+		{
+			spdlog::error(Constants::Logs::DEVICES_CHANGED_SYNC_FAILED);
+			response.status = Constants::RayHttpServer::STATUS_INTERNAL_ERROR;
+			return;
+		}
+
+		response.status = Constants::RayHttpServer::STATUS_OK;
 	}
 
 	void RayHttpServer::handleRayRequest(const httplib::Request& request, httplib::Response& response)

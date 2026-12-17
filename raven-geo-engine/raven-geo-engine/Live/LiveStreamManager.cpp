@@ -42,8 +42,9 @@ namespace
 
 namespace Live
 {
-	LiveStreamManager::LiveStreamManager(Math::IGeoCalculator& calculator, const RayMarching::IRayMarching& rayMarcher)
-		: _calculator(calculator), _rayMarcher(rayMarcher)
+	LiveStreamManager::LiveStreamManager(Math::IGeoCalculator& calculator, const RayMarching::IRayMarching& rayMarcher,
+		Network::UavManagerClient& uavManagerClient)
+		: _calculator(calculator), _rayMarcher(rayMarcher), _uavManagerClient(uavManagerClient)
 	{
 	}
 
@@ -52,9 +53,23 @@ namespace Live
 		stopAll();
 	}
 
+	bool LiveStreamManager::syncWithUavManager()
+	{
+		// locked before the request, so an older list can't overwrite a newer one
+		std::lock_guard<std::mutex> lock(_receiversMutex);
+
+		std::optional<std::vector<std::string>> droneIds = _uavManagerClient.getActiveDroneIds();
+		if (!droneIds.has_value())
+		{
+			return false;
+		}
+
+		syncDrones(droneIds.value());
+		return true;
+	}
+
 	void LiveStreamManager::syncDrones(const std::vector<std::string>& droneIds)
 	{
-		std::lock_guard<std::mutex> lock(_receiversMutex);
 		std::set<std::string> wantedDroneIds(droneIds.begin(), droneIds.end());
 
 		for (auto it = _receiversByDroneId.begin(); it != _receiversByDroneId.end();)

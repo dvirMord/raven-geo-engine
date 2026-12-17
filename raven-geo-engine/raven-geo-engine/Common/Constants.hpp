@@ -26,10 +26,12 @@ namespace Constants
         inline constexpr char HOST[] = "127.0.0.1";
         inline constexpr int PORT = 18090;
         inline constexpr char RAY_ROUTE[] = "/api/engine/v1/ray";
+        inline constexpr char DEVICES_CHANGED_ROUTE[] = "/api/engine/v1/devices/changed";
         inline constexpr char JSON_CONTENT_TYPE[] = "application/json";
 
         inline constexpr int STATUS_OK = 200;
         inline constexpr int STATUS_BAD_REQUEST = 400;
+        inline constexpr int STATUS_INTERNAL_ERROR = 500;
     }
 
     // the engine asks uav-manager which drones exist
@@ -125,6 +127,8 @@ namespace Constants
 		inline constexpr char HTTP_SERVER_BIND_FAILED[] = "Pixel ray server could not take {}:{} - is another engine already running?";
 		inline constexpr char HTTP_RAY_ANSWERED[] = "  PIXEL    ({:.0f}, {:.0f}) -> {}";
 		inline constexpr char HTTP_RAY_BAD_REQUEST[] = "  PIXEL    bad request: {}";
+		inline constexpr char DEVICES_CHANGED_RECEIVED[] = "uav-manager says the devices changed, syncing the live drones";
+		inline constexpr char DEVICES_CHANGED_SYNC_FAILED[] = "Could not sync after the devices changed, the live drones stay as they were";
 		inline constexpr char UAV_MANAGER_URL_MISSING[] = "Environment variable {} is not set - add it to the .env file, e.g. {}=http://localhost:3000";
 		inline constexpr char UAV_MANAGER_NO_ANSWER[] = "uav-manager at {} did not answer: {}";
 		inline constexpr char UAV_MANAGER_BAD_STATUS[] = "uav-manager answered status {} instead of 200";

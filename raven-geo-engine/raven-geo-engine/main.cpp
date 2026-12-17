@@ -1,7 +1,6 @@
 #include <cstdlib>
 #include <iostream>
 #include <memory>
-#include <optional>
 #include <string>
 #include <vector>
 #include <spdlog/spdlog.h>
@@ -57,21 +56,16 @@ int main()
 
     auto calculator = std::make_shared<Math::GeoCalculator>();
 
-	Network::RayHttpServer rayHttpServer(*calculator, rayMarcher);
+	Network::UavManagerClient uavManagerClient(uavManagerUrl);
+	Live::LiveStreamManager liveStreamManager(*calculator, rayMarcher, uavManagerClient);
+
+	Network::RayHttpServer rayHttpServer(*calculator, rayMarcher, liveStreamManager);
 	if (!rayHttpServer.start())
 	{
 		return 1;
 	}
 
-	Network::UavManagerClient uavManagerClient(uavManagerUrl);
-	Live::LiveStreamManager liveStreamManager(*calculator, rayMarcher);
-
-	// uav-manager down at startup: no live for now, the ray server still works
-	std::optional<std::vector<std::string>> droneIds = uavManagerClient.getActiveDroneIds();
-	if (droneIds.has_value())
-	{
-		liveStreamManager.syncDrones(droneIds.value());
-	}
+	liveStreamManager.syncWithUavManager();
 
     spdlog::info(Constants::Logs::RUNNING_WAITING);
     std::cin.get();
