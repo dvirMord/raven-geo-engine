@@ -81,7 +81,7 @@ namespace Network
 		requestJson[Constants::UavManager::WEBHOOK_URL_KEY] = webhookUrl;
 
 		httplib::Result result = _client.Post(Constants::UavManager::WEBHOOKS_ROUTE,
-			requestJson.dump(), Constants::RayHttpServer::JSON_CONTENT_TYPE);
+			requestJson.dump(), Constants::EngineHttpServer::JSON_CONTENT_TYPE);
 
 		if (!result)
 		{

@@ -149,7 +149,7 @@
     <ClCompile Include="Common\DotEnv.cpp" />
     <ClCompile Include="Network\TcpSocketReceiver.cpp" />
     <ClCompile Include="Network\TelemetryJsonParser.cpp" />
-    <ClCompile Include="Network\RayHttpServer.cpp" />
+    <ClCompile Include="Network\EngineHttpServer.cpp" />
     <ClCompile Include="Math\GeoCalculator.cpp" />
     <ClCompile Include="Math\GeoConversions.cpp" />
     <ClCompile Include="Network\UavManagerClient.cpp" />
@@ -181,7 +181,7 @@
     <ClInclude Include="Network\ITelemetryReceiver.hpp" />
     <ClInclude Include="Network\TcpSocketReceiver.hpp" />
     <ClInclude Include="Network\TelemetryJsonParser.hpp" />
-    <ClInclude Include="Network\RayHttpServer.hpp" />
+    <ClInclude Include="Network\EngineHttpServer.hpp" />
     <ClInclude Include="Math\IGeoCalculator.hpp" />
     <ClInclude Include="Math\GeoCalculator.hpp" />
     <ClInclude Include="Math\GeoConversions.hpp" />

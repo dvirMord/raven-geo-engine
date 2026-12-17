@@ -63,7 +63,7 @@
     <ClCompile Include="Network\TelemetryJsonParser.cpp">
       <Filter>Source Files\Network</Filter>
     </ClCompile>
-    <ClCompile Include="Network\RayHttpServer.cpp">
+    <ClCompile Include="Network\EngineHttpServer.cpp">
       <Filter>Source Files\Network</Filter>
     </ClCompile>
     <ClCompile Include="Math\GeoCalculator.cpp">
@@ -128,7 +128,7 @@
     <ClInclude Include="Network\TelemetryJsonParser.hpp">
       <Filter>Header Files\Network</Filter>
     </ClInclude>
-    <ClInclude Include="Network\RayHttpServer.hpp">
+    <ClInclude Include="Network\EngineHttpServer.hpp">
       <Filter>Header Files\Network</Filter>
     </ClInclude>
     <ClInclude Include="Math\IGeoCalculator.hpp">

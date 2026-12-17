@@ -9,12 +9,12 @@ using Models::RayHitResult;
 
 namespace Network
 {
-    class RayHttpServer
+    class EngineHttpServer
     {
     public:
-        RayHttpServer(Math::IGeoCalculator& calculator, const RayMarching::IRayMarching& rayMarcher,
+        EngineHttpServer(Math::IGeoCalculator& calculator, const RayMarching::IRayMarching& rayMarcher,
             Live::LiveStreamManager& liveStreamManager);
-        ~RayHttpServer();          
+        ~EngineHttpServer();          
 
         // false when the port can't be taken
         bool start();              

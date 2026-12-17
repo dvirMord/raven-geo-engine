@@ -20,8 +20,8 @@ namespace Constants
         inline constexpr char GET_FRAME[] = "getFrame";
     }
 
-    // the HTTP server where clients ask for the ray of a chosen pixel
-    namespace RayHttpServer
+    // the engine HTTP server: pixel rays for clients, device changes from uav-manager
+    namespace EngineHttpServer
     {
         inline constexpr char HOST[] = "127.0.0.1";
         inline constexpr int PORT = 18090;
@@ -126,8 +126,8 @@ namespace Constants
 		inline constexpr char DOTENV_LOADED[] = "Loaded settings from {}";
 		inline constexpr char DOTENV_NOT_FOUND[] = "No {} file in the working folder - using the system environment only.";
 		inline constexpr char RAY_MARCH_STUCK[] = "  ray march stuck: cell exit {:.3f} m is not past the current distance {:.3f} m - giving up as a miss";
-		inline constexpr char HTTP_SERVER_LISTENING[] = "Pixel ray server listening on http://{}:{}{}";
-		inline constexpr char HTTP_SERVER_BIND_FAILED[] = "Pixel ray server could not take {}:{} - is another engine already running?";
+		inline constexpr char HTTP_SERVER_LISTENING[] = "Engine HTTP server listening on http://{}:{}";
+		inline constexpr char HTTP_SERVER_BIND_FAILED[] = "Engine HTTP server could not take {}:{} - is another engine already running?";
 		inline constexpr char HTTP_RAY_ANSWERED[] = "  PIXEL    ({:.0f}, {:.0f}) -> {}";
 		inline constexpr char HTTP_RAY_BAD_REQUEST[] = "  PIXEL    bad request: {}";
 		inline constexpr char DEVICES_CHANGED_RECEIVED[] = "uav-manager says the devices changed, syncing the live drones";

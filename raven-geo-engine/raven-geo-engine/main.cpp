@@ -9,7 +9,7 @@
 #include "Math/GeoCalculator.hpp"
 #include "Terrain/GeoTiffHeightProvider.hpp"
 #include "RayMarching/BlockSkipRayMarcher.hpp"
-#include "Network/RayHttpServer.hpp"
+#include "Network/EngineHttpServer.hpp"
 #include "Network/UavManagerClient.hpp"
 #include "Live/LiveStreamManager.hpp"
 
@@ -66,20 +66,20 @@ int main()
 	Network::UavManagerClient uavManagerClient(uavManagerUrl);
 	Live::LiveStreamManager liveStreamManager(*calculator, rayMarcher, uavManagerClient);
 
-	Network::RayHttpServer rayHttpServer(*calculator, rayMarcher, liveStreamManager);
-	if (!rayHttpServer.start())
+	Network::EngineHttpServer engineHttpServer(*calculator, rayMarcher, liveStreamManager);
+	if (!engineHttpServer.start())
 	{
 		return 1;
 	}
 
-	uavManagerClient.registerWebhook(std::string(engineUrl) + Constants::RayHttpServer::DEVICES_CHANGED_ROUTE);
+	uavManagerClient.registerWebhook(std::string(engineUrl) + Constants::EngineHttpServer::DEVICES_CHANGED_ROUTE);
 	liveStreamManager.syncWithUavManager();
 
     spdlog::info(Constants::Logs::RUNNING_WAITING);
     std::cin.get();
 
     spdlog::info(Constants::Logs::ENGINE_STOPPING);
-	rayHttpServer.stop();
+	engineHttpServer.stop();
 	liveStreamManager.stopAll();
 
     return 0;

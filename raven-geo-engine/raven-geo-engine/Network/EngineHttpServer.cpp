@@ -1,4 +1,4 @@
-#include "RayHttpServer.hpp"
+#include "EngineHttpServer.hpp"
 #include <spdlog/spdlog.h>
 #include <optional>
 #include "../Common/Constants.hpp"
@@ -94,41 +94,41 @@ namespace
 			errorJson[Constants::RayResponseJsonKeys::MISSING_FIELDS] = missingFields;
 		}
 
-		response.status = Constants::RayHttpServer::STATUS_BAD_REQUEST;
-		response.set_content(errorJson.dump(), Constants::RayHttpServer::JSON_CONTENT_TYPE);
+		response.status = Constants::EngineHttpServer::STATUS_BAD_REQUEST;
+		response.set_content(errorJson.dump(), Constants::EngineHttpServer::JSON_CONTENT_TYPE);
 	}
 }
 
 namespace Network
 {
-	RayHttpServer::RayHttpServer(Math::IGeoCalculator& calculator, const RayMarching::IRayMarching& rayMarcher,
+	EngineHttpServer::EngineHttpServer(Math::IGeoCalculator& calculator, const RayMarching::IRayMarching& rayMarcher,
 		Live::LiveStreamManager& liveStreamManager)
 		:_calculator(calculator), _rayMarcher(rayMarcher), _liveStreamManager(liveStreamManager)
 	{}
 
-	RayHttpServer::~RayHttpServer()
+	EngineHttpServer::~EngineHttpServer()
 	{
 		this->stop(); 
 	}
 
-	bool RayHttpServer::start()
+	bool EngineHttpServer::start()
 	{
-		this->_server.Post(Constants::RayHttpServer::RAY_ROUTE,
+		this->_server.Post(Constants::EngineHttpServer::RAY_ROUTE,
 			[this](const httplib::Request& request, httplib::Response& response)
 			{
 				this->handleRayRequest(request,response);
 			});
 
-		this->_server.Post(Constants::RayHttpServer::DEVICES_CHANGED_ROUTE,
+		this->_server.Post(Constants::EngineHttpServer::DEVICES_CHANGED_ROUTE,
 			[this](const httplib::Request&, httplib::Response& response)
 			{
 				this->handleDevicesChanged(response);
 			});
 
 		// bind here and not in the thread, so a taken port is known right away
-		if (!this->_server.bind_to_port(Constants::RayHttpServer::HOST, Constants::RayHttpServer::PORT))
+		if (!this->_server.bind_to_port(Constants::EngineHttpServer::HOST, Constants::EngineHttpServer::PORT))
 		{
-			spdlog::error(Constants::Logs::HTTP_SERVER_BIND_FAILED, Constants::RayHttpServer::HOST, Constants::RayHttpServer::PORT);
+			spdlog::error(Constants::Logs::HTTP_SERVER_BIND_FAILED, Constants::EngineHttpServer::HOST, Constants::EngineHttpServer::PORT);
 			return false;
 		}
 
@@ -137,11 +137,11 @@ namespace Network
 			this->_server.listen_after_bind();
 		});
 
-		spdlog::info(Constants::Logs::HTTP_SERVER_LISTENING, Constants::RayHttpServer::HOST, Constants::RayHttpServer::PORT, Constants::RayHttpServer::RAY_ROUTE);
+		spdlog::info(Constants::Logs::HTTP_SERVER_LISTENING, Constants::EngineHttpServer::HOST, Constants::EngineHttpServer::PORT);
 		return true;
 	}
 
-	void RayHttpServer::stop()
+	void EngineHttpServer::stop()
 	{
 		this->_server.stop();
 		if (this->_serverThread.joinable())
@@ -150,21 +150,21 @@ namespace Network
 		}
 	}
 
-	void RayHttpServer::handleDevicesChanged(httplib::Response& response)
+	void EngineHttpServer::handleDevicesChanged(httplib::Response& response)
 	{
 		spdlog::info(Constants::Logs::DEVICES_CHANGED_RECEIVED);
 
 		if (!this->_liveStreamManager.syncWithUavManager())
 		{
 			spdlog::error(Constants::Logs::DEVICES_CHANGED_SYNC_FAILED);
-			response.status = Constants::RayHttpServer::STATUS_INTERNAL_ERROR;
+			response.status = Constants::EngineHttpServer::STATUS_INTERNAL_ERROR;
 			return;
 		}
 
-		response.status = Constants::RayHttpServer::STATUS_OK;
+		response.status = Constants::EngineHttpServer::STATUS_OK;
 	}
 
-	void RayHttpServer::handleRayRequest(const httplib::Request& request, httplib::Response& response)
+	void EngineHttpServer::handleRayRequest(const httplib::Request& request, httplib::Response& response)
 	{
 		try
 		{
@@ -190,8 +190,8 @@ namespace Network
 
 			RayResponseRo rayResponse{ ray, hit };
 			spdlog::info(Constants::Logs::HTTP_RAY_ANSWERED, pixel.selectedPixelX, pixel.selectedPixelY, hitStatusToString(hit.hitStatus));
-			response.status = Constants::RayHttpServer::STATUS_OK;
-			response.set_content(toJson(rayResponse).dump(), Constants::RayHttpServer::JSON_CONTENT_TYPE);
+			response.status = Constants::EngineHttpServer::STATUS_OK;
+			response.set_content(toJson(rayResponse).dump(), Constants::EngineHttpServer::JSON_CONTENT_TYPE);
 		}
 		catch (const json::parse_error&)
 		{
