@@ -52,6 +52,29 @@ namespace Terrain
 			return GridLayout{ numRows, numColumns, chunkWidth, chunkHeight };
 		}
 
+		// true if the file gives the center of cell [0][0] and not its corner. A file without the key means a corner
+		bool isCellCenterReference(TIFF* tiff)
+		{
+			uint32_t valueCount = 0;
+			uint16_t* geoKeys = nullptr;
+			TIFFGetField(tiff, Constants::GeoTiff::GEO_KEYS_TAG, &valueCount, &geoKeys);
+			if (geoKeys == nullptr)
+			{
+				return false;
+			}
+
+			// the header is as long as one key, so the keys start right after it
+			for (uint32_t key = Constants::GeoTiff::GEO_KEY_SIZE; key + Constants::GeoTiff::GEO_KEY_VALUE_INDEX < valueCount;
+				key += Constants::GeoTiff::GEO_KEY_SIZE)
+			{
+				if (geoKeys[key] == Constants::GeoTiff::RASTER_TYPE_KEY)
+				{
+					return geoKeys[key + Constants::GeoTiff::GEO_KEY_VALUE_INDEX] == Constants::GeoTiff::RASTER_TYPE_CELL_CENTER;
+				}
+			}
+			return false;
+		}
+
 		// read where the grid sits on earth (corner + cell size) into the tile - false if the tags are missing or broken
 		bool readGeoReference(TIFF* tiff, Models::HeightTileHeader& tileHeader)
 		{
@@ -75,6 +98,13 @@ namespace Terrain
 			tileHeader.northWestCorner.longitudeDegrees = tie[Constants::GeoTiff::CORNER_LON_INDEX];
 			tileHeader.sizeOfCellLatDegrees = scale[Constants::GeoTiff::CELL_SIZE_LAT_INDEX];
 			tileHeader.sizeOfCellLonDegrees = scale[Constants::GeoTiff::CELL_SIZE_LON_INDEX];
+
+			if (isCellCenterReference(tiff))
+			{
+				// the corner is half a cell north and west of the center
+				tileHeader.northWestCorner.latitudeDegrees += tileHeader.sizeOfCellLatDegrees / 2;
+				tileHeader.northWestCorner.longitudeDegrees -= tileHeader.sizeOfCellLonDegrees / 2;
+			}
 			return true;
 		}
 

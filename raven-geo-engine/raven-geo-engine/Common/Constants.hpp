@@ -187,6 +187,8 @@ namespace Constants
         inline constexpr uint32_t CELL_SIZE_TAG = 33550;
         // tag tying cell [0][0] to a place on earth: [col, row, 0, lon, lat, 0]
         inline constexpr uint32_t CORNER_TAG = 33922;
+        // tag holding the geo keys: 4 header numbers, then 4 numbers per key [id, location, count, value]
+        inline constexpr uint32_t GEO_KEYS_TAG = 34735;
 
         // where each value sits inside the tag arrays
         inline constexpr int CELL_SIZE_LON_INDEX = 0;
@@ -197,6 +199,12 @@ namespace Constants
         // fewer values than this means the tag is broken - reading the indexes above would overflow
         inline constexpr uint32_t CELL_SIZE_MIN_COUNT = 2;
         inline constexpr uint32_t CORNER_MIN_COUNT = 5;
+
+        inline constexpr uint32_t GEO_KEY_SIZE = 4;
+        inline constexpr uint32_t GEO_KEY_VALUE_INDEX = 3;
+        // this key says what the CORNER_TAG place is: 1 = the corner of cell [0][0], 2 = its center
+        inline constexpr uint16_t RASTER_TYPE_KEY = 1025;
+        inline constexpr uint16_t RASTER_TYPE_CELL_CENTER = 2;
 
         // the heights are read straight into a float grid, so every value must be a 32 bit float
         inline constexpr uint16_t HEIGHT_BITS_PER_SAMPLE = 32;
